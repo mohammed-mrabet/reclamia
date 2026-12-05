@@ -10,7 +10,9 @@
 - [x] 66 tests, CI, Docker, évaluation (développement + held-out)
 
 ## v0.2 — Mesurer et améliorer la compréhension
-- [ ] Évaluation complète en mode LLM (Groq) et comparaison avec les règles
+- [x] Évaluation complète en mode LLM (Groq) et comparaison avec les règles : held-out 20 % → 93 %, 0 décision à risque
+- [ ] Darija : glossaire et exemples dans le prompt de tri (seule erreur du LLM : H10, double paiement en darija)
+- [ ] Réduire la latence (~7-10 s) : tri et rédaction avec un modèle plus petit, appels en parallèle
 - [ ] Agrandir le jeu de test held-out (≥ 100 réclamations, dont 30 % en darija)
 - [ ] Juge LLM pour noter la qualité des réponses (empathie, clarté, exactitude)
 - [ ] Analyse des erreurs et amélioration du prompt de tri

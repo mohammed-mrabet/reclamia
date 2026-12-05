@@ -36,7 +36,7 @@ Un service client e-commerce reçoit des centaines de réclamations par jour, pa
 
 ## Démarrage rapide
 ```bash
-git clone https://github.com/<votre-compte>/reclamia.git && cd reclamia
+git clone https://github.com/mohammed-mrabet/reclamia.git && cd reclamia
 pip install -e ".[dev]"
 cp .env.example .env            # facultatif : ajoutez votre clé Groq gratuite (https://console.groq.com/keys)
 
@@ -51,18 +51,26 @@ Sans clé, tout fonctionne en **mode hors ligne** (tri par règles, réponses à
 ## Évaluation
 55 réclamations annotées (catégorie, action attendue, validation humaine attendue) : un jeu de **développement** (40) et un jeu de **test held-out** (15 reformulations jamais vues pendant la conception des règles).
 
-**Mode hors ligne (règles)** — [rapport complet](eval/results/report_offline.md)
+| Indicateur | Règles — dév. (40) | Règles — held-out (15) | **LLM — dév. (40)** | **LLM — held-out (15)** |
+|---|---|---|---|---|
+| Exactitude de la catégorie | 100 % | 20 % | 100 % | **93 %** |
+| Décision complète exacte (action + validation) | 100 % | 27 % | 100 % | **93 %** |
+| Précision de l'escalade humaine | 100 % | 43 % | 100 % | **100 %** |
+| Rappel de l'escalade humaine | 100 % | 100 % | 100 % | 100 % |
+| **Décisions automatiques à risque** | **0** | **0** | **0** | **0** |
+| Réponses conformes au 1er essai | 100 % | 100 % | 92 % | 100 % |
+| Réponses conformes après contrôle qualité | 100 % | 100 % | 100 % | 100 % |
+| Latence médiane | ~6 ms | ~6 ms | ~10 s | ~7 s |
 
-| Indicateur | Développement (40) | Test held-out (15) |
-|---|---|---|
-| Exactitude de la catégorie | 100 % | 20 % |
-| Décision complète exacte (action + validation) | 100 % | 27 % |
-| Rappel de l'escalade humaine | 100 % | 100 % |
-| **Décisions automatiques à risque** | **0** | **0** |
-| Réponses conformes (contrôle qualité) | 100 % | 100 % |
-| Latence médiane | ~6 ms | ~6 ms |
+*LLM : `openai/gpt-oss-120b` via Groq. Rapports : [règles](eval/results/report_offline.md) · [LLM](eval/results/report_llm.md).*
 
-**Lecture honnête de ces chiffres.** Les mots-clés ont été écrits à partir du jeu de développement : 100 % n'y prouve rien. Sur des formulations nouvelles, les règles ne comprennent plus que 20 % des demandes, **mais le système reste sûr** : ce qu'il ne comprend pas part en validation humaine (aucune décision automatique à risque). C'est précisément le rôle du **tri par LLM** : améliorer la compréhension sans toucher à la sûreté, qui reste garantie par les règles et le critique. *Les résultats en mode LLM sont produits par `make eval` avec une clé Groq.*
+**Ce que montrent ces chiffres.**
+- **Les règles ne généralisent pas** : 100 % sur les exemples qui ont servi à les écrire, 20 % sur des reformulations nouvelles. Elles restent sûres (tout ce qui n'est pas compris part en validation humaine), mais au prix d'humains mobilisés pour des cas simples (précision de l'escalade : 43 %).
+- **Le LLM apporte la compréhension** : 93 % sur le jeu held-out (+73 points), et l'escalade redevient précise (100 %) : les superviseurs ne reçoivent plus que les cas qui le méritent.
+- **La sûreté ne dépend pas du LLM** : 0 décision automatique à risque dans les deux modes, car ce sont les règles qui décident.
+- **Le critique est utile** : 8 % des réponses rédigées par le LLM sur le jeu de développement ont été bloquées au premier essai (montant ou promesse non autorisés) puis corrigées automatiquement ; 100 % des réponses envoyées sont conformes.
+- **Seule erreur du LLM** (H10, darija) : « l bouilloire CMD-1017 khlsatni jouj d lmerrat » (*on m'a fait payer la bouilloire deux fois*) est classée « produit défectueux » au lieu de « facturation ». La darija reste le point faible (voir la feuille de route).
+- **Coût** : environ 7 à 10 s par réclamation en mode LLM (offre gratuite Groq, avec limiteur de débit), contre quelques millisecondes en mode règles.
 
 ## Ce que montre ce projet
 - **Orchestration multi-agents** avec LangGraph : état typé, routage conditionnel, boucle critique → réécriture.
