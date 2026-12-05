@@ -1,0 +1,19 @@
+flowchart LR
+    C([Client<br/>e-mail · chat · formulaire · WhatsApp]) --> I
+    subgraph G[Graphe LangGraph]
+        I[1. Réception<br/>masquage des données<br/>personnelles] --> T[2. Agent de tri<br/>LLM · sortie structurée]
+        T --> X[3. Agent de contexte<br/>outils CRM + RAG politiques]
+        X --> D{4. Moteur de décision<br/>règles métier traçables}
+        D --> W[5. Agent rédacteur<br/>LLM contraint]
+        W --> Q{6. Agent critique<br/>contrôles qualité}
+        Q -- à corriger --> W
+        Q -- conforme --> F[7. Clôture · ticket]
+    end
+    X -.-> DB[(CRM SQLite<br/>clients · commandes<br/>paiements · historique)]
+    X -.-> P[(Politiques<br/>index TF-IDF)]
+    F -->|résolu| R([Réponse au client])
+    F -->|décision sensible| H[🧑‍💼 Validation humaine<br/>superviseur]
+    H --> R
+    F --> K[📊 Tableau de bord]
+    CP[🤖 Copilote conseiller<br/>agent ReAct multi-outils] -.-> DB
+    CP -.-> P

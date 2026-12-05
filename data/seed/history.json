@@ -1,0 +1,44 @@
+[
+ {
+  "customer_id": "C006",
+  "type": "remboursement",
+  "amount": 349,
+  "days_ago": 20,
+  "note": "Retour article mode"
+ },
+ {
+  "customer_id": "C006",
+  "type": "remboursement",
+  "amount": 599,
+  "days_ago": 45,
+  "note": "Colis déclaré non reçu"
+ },
+ {
+  "customer_id": "C006",
+  "type": "remboursement",
+  "amount": 279,
+  "days_ago": 70,
+  "note": "Produit défectueux"
+ },
+ {
+  "customer_id": "C002",
+  "type": "remboursement",
+  "amount": 199,
+  "days_ago": 200,
+  "note": "Retour accepté"
+ },
+ {
+  "customer_id": "C001",
+  "type": "bon_achat",
+  "amount": 40,
+  "days_ago": 120,
+  "note": "Retard de livraison"
+ },
+ {
+  "customer_id": "C004",
+  "type": "reclamation",
+  "amount": 0,
+  "days_ago": 60,
+  "note": "Question sur la facture, résolue"
+ }
+]

@@ -1,0 +1,28 @@
+{
+ "développement (40)": {
+  "n": 40,
+  "exactitude catégorie": 1.0,
+  "exactitude action": 1.0,
+  "décision complète exacte": 1.0,
+  "précision escalade": 1.0,
+  "rappel escalade": 1.0,
+  "décisions automatiques à risque": 0,
+  "réponses conformes au 1er essai": 1.0,
+  "réponses conformes (final)": 1.0,
+  "latence médiane (ms)": 4.9,
+  "latence p95 (ms)": 6.9
+ },
+ "test held-out (15)": {
+  "n": 15,
+  "exactitude catégorie": 0.2,
+  "exactitude action": 0.26666666666666666,
+  "décision complète exacte": 0.26666666666666666,
+  "précision escalade": 0.42857142857142855,
+  "rappel escalade": 1.0,
+  "décisions automatiques à risque": 0,
+  "réponses conformes au 1er essai": 1.0,
+  "réponses conformes (final)": 1.0,
+  "latence médiane (ms)": 3.3,
+  "latence p95 (ms)": 4.8
+ }
+}

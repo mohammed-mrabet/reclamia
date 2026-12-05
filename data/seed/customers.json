@@ -1,0 +1,98 @@
+[
+ {
+  "id": "C001",
+  "name": "Salma Idrissi",
+  "email": "salma.idrissi@example.com",
+  "phone": "+212600000001",
+  "segment": "premium",
+  "city": "Casablanca"
+ },
+ {
+  "id": "C002",
+  "name": "Youssef Benali",
+  "email": "youssef.benali@example.com",
+  "phone": "+212600000002",
+  "segment": "standard",
+  "city": "Rabat"
+ },
+ {
+  "id": "C003",
+  "name": "Nadia El Fassi",
+  "email": "nadia.elfassi@example.com",
+  "phone": "+212600000003",
+  "segment": "standard",
+  "city": "Fès"
+ },
+ {
+  "id": "C004",
+  "name": "Karim Alaoui",
+  "email": "karim.alaoui@example.com",
+  "phone": "+212600000004",
+  "segment": "premium",
+  "city": "Marrakech"
+ },
+ {
+  "id": "C005",
+  "name": "Hajar Tazi",
+  "email": "hajar.tazi@example.com",
+  "phone": "+212600000005",
+  "segment": "standard",
+  "city": "Tanger"
+ },
+ {
+  "id": "C006",
+  "name": "Omar Chraibi",
+  "email": "omar.chraibi@example.com",
+  "phone": "+212600000006",
+  "segment": "standard",
+  "city": "Agadir"
+ },
+ {
+  "id": "C007",
+  "name": "Imane Berrada",
+  "email": "imane.berrada@example.com",
+  "phone": "+212600000007",
+  "segment": "premium",
+  "city": "Casablanca"
+ },
+ {
+  "id": "C008",
+  "name": "Mehdi Lahlou",
+  "email": "mehdi.lahlou@example.com",
+  "phone": "+212600000008",
+  "segment": "standard",
+  "city": "Oujda"
+ },
+ {
+  "id": "C009",
+  "name": "Sara Bennani",
+  "email": "sara.bennani@example.com",
+  "phone": "+212600000009",
+  "segment": "standard",
+  "city": "Kénitra"
+ },
+ {
+  "id": "C010",
+  "name": "Anas Ouazzani",
+  "email": "anas.ouazzani@example.com",
+  "phone": "+212600000010",
+  "segment": "standard",
+  "city": "Meknès"
+ },
+ {
+  "id": "C011",
+  "name": "Laila Amrani",
+  "email": "laila.amrani@example.com",
+  "phone": "+212600000011",
+  "segment": "premium",
+  "city": "Rabat"
+ },
+ {
+  "id": "C012",
+  "name": "John Miller",
+  "email": "john.miller@example.com",
+  "phone": "+212600000012",
+  "segment": "standard",
+  "city": "Casablanca"
+ }
+]

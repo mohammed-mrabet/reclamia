@@ -1,0 +1,62 @@
+[
+ {
+  "sku": "P-PHONE",
+  "name": "Smartphone Nova X5",
+  "price": 3499,
+  "category": "electronique"
+ },
+ {
+  "sku": "P-EARB",
+  "name": "Écouteurs sans fil AirBeat",
+  "price": 599,
+  "category": "electronique"
+ },
+ {
+  "sku": "P-LAPT",
+  "name": "Ordinateur portable ProBook 14",
+  "price": 6999,
+  "category": "electronique"
+ },
+ {
+  "sku": "P-KETL",
+  "name": "Bouilloire électrique 1,7 L",
+  "price": 279,
+  "category": "maison"
+ },
+ {
+  "sku": "P-SHOE",
+  "name": "Baskets running Atlas",
+  "price": 749,
+  "category": "mode"
+ },
+ {
+  "sku": "P-JACK",
+  "name": "Veste imperméable",
+  "price": 899,
+  "category": "mode"
+ },
+ {
+  "sku": "P-PERF",
+  "name": "Parfum Oud 100 ml",
+  "price": 450,
+  "category": "beaute"
+ },
+ {
+  "sku": "P-WATC",
+  "name": "Montre connectée FitPro",
+  "price": 1299,
+  "category": "electronique"
+ },
+ {
+  "sku": "P-BLEN",
+  "name": "Blender 600 W",
+  "price": 499,
+  "category": "maison"
+ },
+ {
+  "sku": "P-TV",
+  "name": "Téléviseur 50 pouces 4K",
+  "price": 4999,
+  "category": "electronique"
+ }
+]
