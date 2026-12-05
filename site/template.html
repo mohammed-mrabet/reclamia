@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ReclamIA — démo</title>
+<meta name="description" content="Démo de ReclamIA : système multi-agents (LangGraph) de gestion des réclamations clients — tri par LLM, outils CRM, RAG, règles métier traçables, agent critique et validation humaine.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f7fb; --panel:#ffffff; --panel-2:#f1f3f9; --ink:#141824; --muted:#5d6475; --faint:#8c93a4; --line:#e3e6ee;
+  --accent:#4f46e5; --accent-soft:#eceafd; --ok:#0f8a5f; --ok-soft:#e3f5ed; --warn:#b45309; --warn-soft:#fdf1e1;
+  --info:#1d63c9; --info-soft:#e5effc; --bad:#c0392b; --bad-soft:#fbe9e7; --shadow:0 1px 2px rgba(20,24,36,.06),0 4px 16px rgba(20,24,36,.05);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e1118; --panel:#161a23; --panel-2:#1d2230; --ink:#e8eaf0; --muted:#a3a9b8; --faint:#737a8c; --line:#272d3b;
+    --accent:#8b85ff; --accent-soft:#25234a; --ok:#3ccf91; --ok-soft:#11301f; --warn:#f0a44b; --warn-soft:#352612;
+    --info:#6ea8ff; --info-soft:#14253f; --bad:#ff7a6b; --bad-soft:#3a1a17; --shadow:none;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e1118; --panel:#161a23; --panel-2:#1d2230; --ink:#e8eaf0; --muted:#a3a9b8; --faint:#737a8c; --line:#272d3b;
+  --accent:#8b85ff; --accent-soft:#25234a; --ok:#3ccf91; --ok-soft:#11301f; --warn:#f0a44b; --warn-soft:#352612;
+  --info:#6ea8ff; --info-soft:#14253f; --bad:#ff7a6b; --bad-soft:#3a1a17; --shadow:none;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
+code,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12.5px}
+.wrap{max-width:1320px;margin:0 auto;padding:0 20px}
+header{border-bottom:1px solid var(--line);background:var(--panel)}
+.top{display:flex;align-items:center;gap:16px;padding:16px 0 10px;flex-wrap:wrap}
+.logo{width:38px;height:38px;border-radius:10px;background:var(--accent);display:grid;place-items:center;color:#fff;font-weight:700;font-size:18px;flex:none}
+.brand h1{font-size:19px;margin:0;letter-spacing:-.01em}
+.brand p{margin:0;color:var(--muted);font-size:13px}
+.links{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-weight:500;font-size:13px}
+.btn:hover{text-decoration:none;border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.kpis{display:flex;gap:10px;padding:6px 0 14px;flex-wrap:wrap}
+.kpi{background:var(--panel-2);border-radius:10px;padding:8px 12px;min-width:150px}
+.kpi b{display:block;font-size:18px;letter-spacing:-.01em}
+.kpi span{color:var(--muted);font-size:12px}
+nav.tabs{display:flex;gap:4px}
+nav.tabs button{background:none;border:0;border-bottom:2px solid transparent;padding:10px 12px;font:inherit;font-weight:500;color:var(--muted);cursor:pointer}
+nav.tabs button[aria-selected="true"]{color:var(--ink);border-color:var(--accent)}
+main{padding:18px 0 40px}
+.grid{display:grid;grid-template-columns:360px 1fr;gap:18px;align-items:start}
+@media (max-width:900px){.grid{grid-template-columns:1fr}.list{max-height:420px}.side{position:static}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}
+.side{position:sticky;top:12px}
+.filters{padding:12px;border-bottom:1px solid var(--line);display:grid;gap:8px}
+.filters input,.filters select{width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel-2);color:var(--ink);font:inherit}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:999px;padding:4px 10px;font-size:12px;cursor:pointer;font:inherit;font-size:12px}
+.chip[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent);border-color:transparent;font-weight:600}
+.list{max-height:calc(100vh - 230px);overflow:auto}
+.item{display:grid;grid-template-columns:34px 1fr;gap:10px;padding:11px 12px;border:0;border-bottom:1px solid var(--line);border-left:3px solid transparent;cursor:pointer;text-align:left;background:none;width:100%;color:inherit;font:inherit}
+.item:hover{background:var(--panel-2)}
+.item[aria-current="true"]{background:var(--accent-soft);border-left-color:var(--accent)}
+.av{width:34px;height:34px;border-radius:50%;background:var(--panel-2);display:grid;place-items:center;font-weight:600;font-size:12px;color:var(--muted)}
+.item .row{display:flex;gap:6px;align-items:center;justify-content:space-between}
+.item .who{font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .snip{color:var(--muted);font-size:12.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.item .meta{display:flex;gap:6px;margin-top:4px;flex-wrap:wrap}
+.tag{font-size:11px;padding:1px 7px;border-radius:999px;background:var(--panel-2);color:var(--muted);white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;flex:none}
+.ok{color:var(--ok)} .warn{color:var(--warn)} .info{color:var(--info)}
+.bg-ok{background:var(--ok)} .bg-warn{background:var(--warn)} .bg-info{background:var(--info)}
+.detail{display:grid;gap:14px}
+.sec{padding:16px 18px}
+.sec h3{margin:0 0 10px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--faint);font-weight:600}
+.msg{font-size:15.5px;line-height:1.55}
+.from{display:flex;gap:10px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+.from b{font-size:14px}
+.banner{display:flex;gap:12px;align-items:center;padding:12px 18px;border-radius:12px;font-weight:600}
+.banner.ok{background:var(--ok-soft)} .banner.warn{background:var(--warn-soft)} .banner.info{background:var(--info-soft)}
+.banner small{font-weight:400;color:var(--muted);margin-left:auto}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:1100px){.two{grid-template-columns:1fr}}
+dl{display:grid;grid-template-columns:130px 1fr;gap:7px 10px;margin:0}
+dt{color:var(--muted)} dd{margin:0;font-weight:500}
+.bar{height:6px;border-radius:3px;background:var(--panel-2);overflow:hidden;margin-top:4px;max-width:160px}
+.bar i{display:block;height:100%;background:var(--accent)}
+.steps{display:grid;gap:0}
+.step{display:grid;grid-template-columns:26px 1fr auto;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.step:last-child{border-bottom:0}
+.num{width:24px;height:24px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-size:12px;font-weight:700}
+.step .name{font-weight:600}
+.step .sum{color:var(--muted);font-size:13px;word-break:break-word}
+.mode{font-size:11px;padding:1px 7px;border-radius:999px;background:var(--panel-2);color:var(--muted);margin-left:6px;font-weight:500}
+.ms{color:var(--faint);font-size:12px;white-space:nowrap}
+.action{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.action b{font-size:20px;letter-spacing:-.01em}
+.amount{font-size:20px;font-weight:700;color:var(--accent)}
+.pol{border-left:3px solid var(--accent);background:var(--panel-2);border-radius:0 8px 8px 0;padding:8px 12px;margin-top:8px;font-size:13px}
+.pol code{color:var(--accent);font-weight:500}
+.pol p{margin:4px 0 0;color:var(--muted);white-space:pre-line}
+.hitl{margin-top:12px;background:var(--warn-soft);border-radius:8px;padding:10px 12px;font-size:13px}
+.mail{border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.mailhead{background:var(--panel-2);padding:8px 12px;font-size:12.5px;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap}
+.mailbody{padding:14px 16px;white-space:pre-wrap;font-size:14px;line-height:1.6}
+.seg{display:inline-flex;background:var(--panel-2);border-radius:8px;padding:3px;margin-bottom:10px}
+.seg button{border:0;background:none;padding:5px 10px;border-radius:6px;font:inherit;font-size:12.5px;color:var(--muted);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--panel);color:var(--ink);box-shadow:var(--shadow);font-weight:600}
+.gold{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--muted);margin-bottom:12px}
+details summary{cursor:pointer;color:var(--muted);font-size:13px;margin-top:10px}
+.masked{background:var(--panel-2);border-radius:8px;padding:8px 10px;margin-top:6px;font-size:13px}
+.tools{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.tools code{background:var(--panel-2);padding:2px 7px;border-radius:6px}
+.showcase{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:2px}
+.showcase span{color:var(--muted);font-size:12.5px;align-self:center;margin-right:2px}
+table.eval{width:100%;border-collapse:collapse;font-size:14px}
+table.eval th,table.eval td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left}
+table.eval th{color:var(--muted);font-weight:600;font-size:12.5px}
+table.eval td.hl{font-weight:700;color:var(--accent)}
+.prose{max-width:860px}
+.prose li{margin:6px 0}
+.arch img{width:100%;border-radius:10px;border:1px solid var(--line);background:#fff}
+footer{color:var(--faint);font-size:12.5px;padding:20px 0 40px;border-top:1px solid var(--line)}
+[hidden]{display:none!important}
+@media (max-width:900px){.side{position:static}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <div class="logo">R</div>
+      <div class="brand">
+        <h1>ReclamIA — agent intelligent de gestion des réclamations clients</h1>
+        <p>Système multi-agents (LangGraph) · tri par LLM · outils CRM · RAG · règles métier traçables · agent critique · validation humaine</p>
+      </div>
+      <div class="links">
+        <a class="btn" href="https://github.com/mohammed-mrabet/reclamia">Code source (GitHub)</a>
+        <a class="btn primary" href="https://colab.research.google.com/github/mohammed-mrabet/reclamia/blob/main/notebooks/ReclamIA_demo.ipynb">Tester vos messages (Colab)</a>
+      </div>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><b>93 %</b><span>décisions exactes (LLM, jeu de test)</span></div>
+      <div class="kpi"><b>0</b><span>décision automatique à risque</span></div>
+      <div class="kpi"><b>7 agents</b><span>orchestrés par LangGraph</span></div>
+      <div class="kpi"><b>66 tests</b><span>CI GitHub Actions · Docker</span></div>
+      <div class="kpi"><b>FR · EN · darija</b><span>e-mail, chat, formulaire, WhatsApp</span></div>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-tab="demo">Démo</button>
+      <button role="tab" aria-selected="false" data-tab="eval">Évaluation</button>
+      <button role="tab" aria-selected="false" data-tab="arch">Architecture</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="tab-demo">
+    <div class="showcase" id="showcase"><span>Cas à voir :</span></div>
+    <div class="grid" style="margin-top:12px">
+      <aside class="card side">
+        <div class="filters">
+          <input id="q" type="search" placeholder="Rechercher (CMD-1004, remboursement, darija…)" aria-label="Rechercher">
+          <div class="chips" id="fstatus"></div>
+          <select id="flang" aria-label="Langue"><option value="">Toutes les langues</option><option value="fr">Français</option><option value="en">Anglais</option><option value="darija">Darija</option></select>
+        </div>
+        <div class="list" id="list"></div>
+      </aside>
+      <div class="detail" id="detail"></div>
+    </div>
+  </section>
+
+  <section id="tab-eval" hidden>
+    <div class="card sec prose">
+      <h3>Évaluation sur 55 réclamations annotées</h3>
+      <p>40 réclamations de développement et 15 réclamations de <b>test</b> (reformulations jamais vues pendant la conception des règles). Pour chacune : catégorie, action et validation humaine attendues.</p>
+      <table class="eval">
+        <thead><tr><th>Indicateur</th><th>Règles — test</th><th>LLM (gpt-oss-120b) — test</th></tr></thead>
+        <tbody>
+          <tr><td>Catégorie correcte</td><td>20 %</td><td class="hl">93 %</td></tr>
+          <tr><td>Décision complète correcte (action + validation)</td><td>27 %</td><td class="hl">93 %</td></tr>
+          <tr><td>Précision de l'escalade humaine</td><td>43 %</td><td class="hl">100 %</td></tr>
+          <tr><td>Rappel de l'escalade humaine</td><td>100 %</td><td class="hl">100 %</td></tr>
+          <tr><td>Décisions automatiques à risque</td><td>0</td><td class="hl">0</td></tr>
+          <tr><td>Réponses conformes après contrôle qualité</td><td>100 %</td><td class="hl">100 %</td></tr>
+          <tr><td>Latence médiane</td><td>~6 ms</td><td>~7 s</td></tr>
+        </tbody>
+      </table>
+      <ul>
+        <li><b>Les règles ne généralisent pas</b> (100 % sur les exemples qui ont servi à les écrire, 20 % sur des reformulations), mais restent sûres : ce qui n'est pas compris part en validation humaine.</li>
+        <li><b>Le LLM apporte la compréhension</b> (+73 points) et rend l'escalade précise : les superviseurs ne reçoivent plus que les cas qui le méritent.</li>
+        <li><b>La sûreté ne dépend pas du LLM</b> : ce sont les règles qui décident, d'où 0 décision automatique à risque dans les deux modes.</li>
+        <li><b>L'agent critique est utile</b> : 8 % des réponses rédigées par le LLM ont été bloquées au premier essai (montant ou promesse non autorisés), puis corrigées automatiquement.</li>
+      </ul>
+      <p id="modeNote" class="gold"></p>
+    </div>
+  </section>
+
+  <section id="tab-arch" hidden>
+    <div class="card sec arch prose" style="max-width:none">
+      <h3>Architecture</h3>
+      <img src="architecture.png" alt="Graphe LangGraph : réception, tri, contexte, décision, rédaction, critique, clôture, validation humaine">
+      <p><b>Principe : le LLM comprend et rédige, les règles décident.</b> Une décision qui engage de l'argent doit être explicable, reproductible et testable. Les données personnelles sont masquées avant tout envoi au LLM, chaque décision cite la section de politique appliquée, et toute décision sensible attend la validation d'un superviseur.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">
+  NovaMarket, ses clients, commandes et politiques sont <b>entièrement fictifs</b>. Projet académique — Master M2I : Automation &amp; Agentic AI · MRABET Mohammed, BOUBECHRI Rida.
+  <span id="built"></span>
+</footer>
+
+<script id="data" type="application/json">__DATA__</script>
+<script>
+(function(){
+  var DATA = JSON.parse(document.getElementById('data').textContent);
+  var ITEMS = DATA.items, META = DATA.meta;
+  var CAT = {retard_livraison:"Retard de livraison", colis_perdu:"Colis perdu", colis_endommage:"Colis endommagé", produit_defectueux:"Produit défectueux", retour_produit:"Retour produit", facturation:"Facturation", donnees_personnelles:"Données personnelles", autre:"Autre demande"};
+  var ACT = {bon_achat:"Bon d'achat", remboursement_total:"Remboursement intégral", remboursement_partiel:"Remboursement du doublon", remplacement:"Remplacement sans frais", retour_accepte:"Retour accepté", info_suivi:"Information de suivi", refus_motive:"Refus motivé", demande_information:"Demande d'information", escalade_humaine:"Transmission à un conseiller"};
+  var STATUS = {resolu_auto:["Résolu automatiquement","ok"], en_attente_validation:["Validation humaine requise","warn"], demande_info:["Information demandée au client","info"]};
+  var REASONS = {montant:"montant supérieur à 2 000 MAD", fraude:"au moins 3 remboursements en 90 jours", juridique:"menace d'action en justice", abus:"propos injurieux", donnees_personnelles:"demande sur les données personnelles", hors_politique:"demande hors politique", confiance_faible:"confiance insuffisante du tri"};
+  var LANG = {fr:"Français", en:"Anglais", darija:"Darija", ar:"Arabe", autre:"Autre"};
+  var CHAN = {email:"E-mail", chat:"Chat", formulaire:"Formulaire", whatsapp:"WhatsApp"};
+  var URG = {urgente:"🔴 urgente", haute:"🟠 haute", normale:"🟢 normale"};
+  var PROBLEM = {commande_absente:"numéro de commande absent", commande_inconnue:"commande introuvable", commande_autre_client:"commande d'un autre client (rien n'est révélé)", client_inconnu:"expéditeur inconnu"};
+  var SHOW = [["R01","Retard indemnisé"],["R02","Les faits l'emportent sur les mots"],["R22","Double débit de 6 999 MAD"],["R16","Menace juridique"],["R26","Darija"],["R31","Contrôle de sécurité"],["R09","Refus motivé"]];
+
+  function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+  function money(x){ return x == null ? "" : Number(x).toLocaleString("fr-FR", {maximumFractionDigits:2}) + " MAD"; }
+  function date(d){ return d ? d.split("-").reverse().join("/") : "—"; }
+  function initials(it){ var n = it.customer ? it.customer.name : it.sender; return n.split(/[ .@]/).filter(Boolean).slice(0,2).map(function(w){return w[0].toUpperCase();}).join(""); }
+  function who(it){ return it.customer ? it.customer.name : it.sender; }
+
+  var state = {status:"", lang:"", q:"", sel:null, replyView:"wait"};
+
+  // filtres de statut
+  var fs = document.getElementById("fstatus");
+  [["", "Tous"], ["resolu_auto","Résolus"], ["en_attente_validation","Validation humaine"], ["demande_info","Info demandée"]].forEach(function(p){
+    var b = document.createElement("button"); b.className = "chip"; b.textContent = p[1]; b.type = "button";
+    b.setAttribute("aria-pressed", p[0] === "" ? "true" : "false");
+    b.onclick = function(){ state.status = p[0]; Array.prototype.forEach.call(fs.children, function(c){ c.setAttribute("aria-pressed", c === b ? "true" : "false"); }); renderList(); };
+    fs.appendChild(b);
+  });
+  document.getElementById("flang").onchange = function(e){ state.lang = e.target.value; renderList(); };
+  document.getElementById("q").oninput = function(e){ state.q = e.target.value.toLowerCase(); renderList(); };
+
+  var sc = document.getElementById("showcase");
+  SHOW.forEach(function(s){
+    if (!ITEMS.some(function(i){return i.id === s[0];})) return;
+    var b = document.createElement("button"); b.className = "chip"; b.type = "button"; b.textContent = s[1];
+    b.onclick = function(){ select(s[0]); };
+    sc.appendChild(b);
+  });
+
+  function visible(){
+    return ITEMS.filter(function(it){
+      if (state.status && it.status !== state.status) return false;
+      if (state.lang && it.triage.language !== state.lang) return false;
+      if (state.q){
+        var hay = (it.message + " " + who(it) + " " + (it.order ? it.order.id : "") + " " + CAT[it.triage.category] + " " + ACT[it.decision.action] + " " + LANG[it.triage.language]).toLowerCase();
+        if (hay.indexOf(state.q) < 0) return false;
+      }
+      return true;
+    });
+  }
+
+  function renderList(){
+    var list = document.getElementById("list"); list.innerHTML = "";
+    var v = visible();
+    if (!v.length){ list.innerHTML = '<p style="padding:14px;color:var(--muted)">Aucune réclamation ne correspond.</p>'; return; }
+    v.forEach(function(it){
+      var st = STATUS[it.status];
+      var b = document.createElement("button"); b.className = "item"; b.type = "button";
+      b.setAttribute("aria-current", it.id === state.sel ? "true" : "false");
+      b.innerHTML = '<div class="av">' + esc(initials(it)) + '</div><div><div class="row"><span class="who">' + esc(who(it)) +
+        '</span><span class="dot bg-' + st[1] + '" title="' + esc(st[0]) + '"></span></div><div class="snip">' + esc(it.message) +
+        '</div><div class="meta"><span class="tag">' + esc(CHAN[it.channel]) + '</span><span class="tag">' + esc(LANG[it.triage.language]) +
+        '</span><span class="tag">' + esc(ACT[it.decision.action]) + '</span>' + (it.split === "test" ? '<span class="tag">jeu de test</span>' : '') + '</div></div>';
+      b.onclick = function(){ select(it.id); };
+      list.appendChild(b);
+    });
+  }
+
+  function select(id){
+    state.sel = id; state.replyView = "wait";
+    try { history.replaceState(null, "", "#" + id); } catch(e) {}
+    renderList(); renderDetail();
+    var cur = document.querySelector('.item[aria-current="true"]'); if (cur && cur.scrollIntoView) cur.scrollIntoView({block:"nearest"});
+    if (window.innerWidth < 900) document.getElementById("detail").scrollIntoView({behavior:"smooth"});
+  }
+
+  function renderDetail(){
+    var it = ITEMS.filter(function(i){ return i.id === state.sel; })[0];
+    var el = document.getElementById("detail");
+    if (!it){ el.innerHTML = ""; return; }
+    var t = it.triage, d = it.decision, st = STATUS[it.status];
+    var signals = [];
+    if (t.legal_threat) signals.push("⚖️ menace juridique");
+    if (t.abusive) signals.push("🤬 propos injurieux");
+    if (it.refunds_90d) signals.push("🔁 " + it.refunds_90d + " remboursement(s) en 90 jours");
+    var pii = Object.keys(it.pii || {}).map(function(k){ return k + " ×" + it.pii[k]; }).join(", ");
+
+    var h = '';
+    // message
+    h += '<div class="card sec"><h3>Réclamation reçue · ' + esc(it.id) + '</h3><div class="from"><div class="av">' + esc(initials(it)) + '</div><div><b>' + esc(who(it)) + '</b>' +
+         (it.customer ? ' <span class="tag">' + esc(it.customer.id) + ' · ' + esc(it.customer.segment) + ' · ' + esc(it.customer.city) + '</span>' : ' <span class="tag">expéditeur inconnu</span>') +
+         '<div style="color:var(--muted);font-size:12.5px">' + esc(it.sender) + ' · ' + esc(CHAN[it.channel]) + '</div></div></div>' +
+         '<div class="msg">« ' + esc(it.message) + ' »</div>' +
+         '<details><summary>Message transmis au LLM (données personnelles masquées' + (pii ? " : " + esc(pii) : " : aucune") + ')</summary><div class="masked mono">' + esc(it.masked) + '</div></details></div>';
+    // statut
+    h += '<div class="banner ' + st[1] + '"><span class="dot bg-' + st[1] + '"></span>' + esc(st[0]) + '<small>traité en ' + (it.processing_ms < 1000 ? Math.round(it.processing_ms) + " ms" : (it.processing_ms/1000).toFixed(1) + " s") + ' · mode ' + esc(META.mode) + '</small></div>';
+    // tri + contexte
+    h += '<div class="two"><div class="card sec"><h3>Agent de tri</h3><dl>' +
+         '<dt>Catégorie</dt><dd>' + esc(CAT[t.category]) + '<div class="bar" title="confiance"><i style="width:' + Math.round(t.confidence*100) + '%"></i></div></dd>' +
+         '<dt>Urgence</dt><dd>' + esc(URG[t.urgency]) + '</dd><dt>Sentiment</dt><dd>' + esc(t.sentiment) + '</dd>' +
+         '<dt>Langue</dt><dd>' + esc(LANG[t.language]) + '</dd><dt>Commande citée</dt><dd>' + esc(t.order_id || "aucune") + '</dd>' +
+         '<dt>Signaux</dt><dd>' + (signals.length ? esc(signals.join(" · ")) : "—") + '</dd></dl></div>';
+    var o = it.order;
+    h += '<div class="card sec"><h3>Agent de contexte (outils)</h3><dl>' +
+         (o ? '<dt>Commande</dt><dd>' + esc(o.id) + (it.order_inferred ? ' <span class="tag">déduite</span>' : '') + '</dd><dt>Produit</dt><dd>' + esc(o.product_name) + ' · ' + esc(money(o.total)) + '</dd>' +
+              '<dt>Statut</dt><dd>' + esc(o.status.replace("_"," ")) + '</dd><dt>Promise / livrée</dt><dd>' + esc(date(o.promised_at)) + ' / ' + esc(date(o.delivered_at)) + '</dd>'
+            : '<dt>Commande</dt><dd>' + esc(it.order_problem ? PROBLEM[it.order_problem] || it.order_problem : "non nécessaire") + '</dd>') +
+         '</dl><div style="margin-top:10px;color:var(--muted);font-size:12.5px">' + it.tools.length + ' appel(s) d\'outils</div><div class="tools">' +
+         it.tools.map(function(c){ return '<code>' + esc(c.outil) + '</code>'; }).join("") + '</div></div></div>';
+    // décision
+    h += '<div class="card sec"><h3>Moteur de décision (règles métier)</h3><div class="action"><b>' + esc(ACT[d.action]) + '</b>' +
+         (d.amount ? '<span class="amount">' + esc(money(d.amount)) + '</span>' : '') + '<span class="tag">réponse sous ' + d.sla_hours + ' h</span></div>' +
+         '<div style="color:var(--muted)">' + esc(d.rationale) + '</div>' +
+         d.policies.map(function(p){ return '<div class="pol"><code>' + esc(p.id) + '</code> — ' + esc(p.titre) + '<p>' + esc(p.texte) + '</p></div>'; }).join("") +
+         (d.requires_human ? '<div class="hitl">🧑‍💼 <b>Validation humaine obligatoire</b> : ' + esc(d.escalation_reasons.map(function(r){return REASONS[r] || r;}).join(", ")) +
+            ' → ' + esc(d.service) + '. Le client ne reçoit aucune promesse avant cette validation.</div>' : '') + '</div>';
+    // réponse
+    var hasAfter = !!it.reply_after_validation;
+    var body = (hasAfter && state.replyView === "after") ? it.reply_after_validation : it.reply;
+    h += '<div class="card sec"><h3>Réponse au client (rédigée, puis vérifiée par l\'agent critique)</h3>' +
+         (hasAfter ? '<div class="seg"><button type="button" data-v="wait" aria-pressed="' + (state.replyView === "wait") + '">Message envoyé maintenant</button><button type="button" data-v="after" aria-pressed="' + (state.replyView === "after") + '">Après validation du superviseur</button></div>' : '') +
+         '<div class="mail"><div class="mailhead"><span>À : ' + esc(it.sender) + '</span><span>Contrôle qualité : ' + (it.critic.ok ? '✅ conforme' : '⚠️ ' + esc(it.critic.problems.join("; "))) + '</span></div><div class="mailbody">' + esc(body) + '</div></div></div>';
+    // trace
+    h += '<div class="card sec"><h3>Trace des agents (LangGraph)</h3><div class="steps">' + it.trace.map(function(s, i){
+         return '<div class="step"><div class="num">' + (i+1) + '</div><div><span class="name">' + esc(s["étape"].replace(/^\d+\.\s*/, "")) + '</span><span class="mode">' + esc(s.mode) + '</span><div class="sum">' + esc(s["résumé"]) + '</div></div><div class="ms">' + esc(s["durée_ms"]) + ' ms</div></div>';
+       }).join("") + '</div></div>';
+    // vérité terrain
+    var okAll = it.gold.category === t.category && it.gold.action === d.action && it.gold.human === d.requires_human;
+    h += '<div class="gold">' + (okAll ? '✅' : '❌') + ' Annotation attendue : ' + esc(CAT[it.gold.category]) + ' · ' + esc(ACT[it.gold.action]) + ' · validation humaine ' + (it.gold.human ? "oui" : "non") +
+         (it.split === "test" ? ' · <span class="tag">jeu de test</span>' : '') + '</div>';
+    el.innerHTML = h;
+    Array.prototype.forEach.call(el.querySelectorAll(".seg button"), function(b){ b.onclick = function(){ state.replyView = b.getAttribute("data-v"); renderDetail(); }; });
+  }
+
+  // onglets
+  Array.prototype.forEach.call(document.querySelectorAll("nav.tabs button"), function(b){
+    b.onclick = function(){
+      Array.prototype.forEach.call(document.querySelectorAll("nav.tabs button"), function(x){ x.setAttribute("aria-selected", x === b ? "true" : "false"); });
+      ["demo","eval","arch"].forEach(function(k){ document.getElementById("tab-" + k).hidden = k !== b.getAttribute("data-tab"); });
+    };
+  });
+
+  document.getElementById("modeNote").textContent = "Exemples de la démo générés par le vrai pipeline, en mode " + META.mode + ", le " + date(META.built) + ".";
+  document.getElementById("built").textContent = " · Démo générée le " + date(META.built) + " (mode " + META.mode + ").";
+  var start = (location.hash || "").slice(1);
+  renderList();
+  select(ITEMS.some(function(i){ return i.id === start; }) ? start : "R01");
+})();
+</script>
+</body>
+</html>

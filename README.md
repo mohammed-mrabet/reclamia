@@ -4,8 +4,11 @@
 
 > **EN** — Multi-agent system (LangGraph) that triages customer complaints from any channel (French, English, Moroccan Darija), gathers facts with tools (CRM, orders, payments, policy RAG), applies **auditable business rules**, drafts a policy-compliant reply checked by a **critic agent**, and routes sensitive decisions to a **human supervisor**. Runs fully offline (rules) or with an LLM (Groq).
 
-### 👉 Essayer la démo : [![Ouvrir dans Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/mohammed-mrabet/reclamia/blob/main/notebooks/ReclamIA_demo.ipynb)
-*Dans Colab : **Exécution → Tout exécuter**, appuyez sur Entrée quand la clé Groq est demandée (mode hors ligne), puis cliquez sur le lien `*.gradio.live` affiché en bas du notebook. Gratuit, rien à installer, environ 2 minutes.*
+### 👉 [Voir la démo en ligne](https://mohammed-mrabet.github.io/reclamia/) — s'ouvre instantanément, aucun compte requis
+55 réclamations traitées par le vrai pipeline : trace des agents, décision, politiques citées, réponse au client.
+Pour tester vos propres messages : [![Ouvrir dans Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/mohammed-mrabet/reclamia/blob/main/notebooks/ReclamIA_demo.ipynb)
+
+![Démonstration : une réclamation traitée, escaladée puis validée par un superviseur](assets/demo.gif)
 
 Projet du module **Automatisation et IA Agentique** — Master M2I : Automation & Agentic AI (sujet n°12).
 Réalisé par **MRABET Mohammed** et **BOUBECHRI Rida**.
@@ -52,8 +55,9 @@ make eval                       # rapport d'évaluation → eval/results/
 Sans clé, tout fonctionne en **mode hors ligne** (tri par règles, réponses à partir de modèles validés) : pratique pour les tests, la CI et les démonstrations. Avec Docker : `make docker`.
 
 ## Déploiement
-- **Démo sans hébergement** : le [notebook](notebooks/ReclamIA_demo.ipynb) clone le dépôt dans Google Colab et lance l'interface avec un lien public temporaire.
-- **Conteneur** : le [`Dockerfile`](Dockerfile) lance la démo (`docker build -t reclamia . && docker run -p 7860:7860 reclamia`), et le blueprint [`render.yaml`](render.yaml) permet un déploiement automatique sur Render à chaque push.
+- **Démo web** ([GitHub Pages](https://mohammed-mrabet.github.io/reclamia/)) : à chaque push, le workflow [`pages.yml`](.github/workflows/pages.yml) fait passer les réclamations annotées par le pipeline réel et publie les résultats dans une page statique ([`scripts/build_demo_site.py`](scripts/build_demo_site.py)). Mode LLM si le secret `GROQ_API_KEY` est défini dans le dépôt.
+- **Interface complète** : le [notebook](notebooks/ReclamIA_demo.ipynb) clone le dépôt dans Google Colab et lance l'interface Gradio avec un lien public temporaire.
+- **Conteneur** : le [`Dockerfile`](Dockerfile) lance l'interface (`docker build -t reclamia . && docker run -p 7860:7860 reclamia`) ; [`render.yaml`](render.yaml) permet un déploiement sur Render.
 
 ## Évaluation
 55 réclamations annotées (catégorie, action attendue, validation humaine attendue) : un jeu de **développement** (40) et un jeu de **test held-out** (15 reformulations jamais vues pendant la conception des règles).

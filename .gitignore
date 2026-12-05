@@ -8,3 +8,4 @@ __pycache__/
 data/*.db
 .ipynb_checkpoints/
 .gradio/
+_site/
