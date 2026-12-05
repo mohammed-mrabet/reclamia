@@ -4,6 +4,9 @@
 
 > **EN** — Multi-agent system (LangGraph) that triages customer complaints from any channel (French, English, Moroccan Darija), gathers facts with tools (CRM, orders, payments, policy RAG), applies **auditable business rules**, drafts a policy-compliant reply checked by a **critic agent**, and routes sensitive decisions to a **human supervisor**. Runs fully offline (rules) or with an LLM (Groq).
 
+### 👉 [Essayer la démo en ligne](https://reclamia.onrender.com)
+*Hébergement gratuit : le premier chargement après une période d'inactivité prend environ une minute.*
+
 Projet du module **Automatisation et IA Agentique** — Master M2I : Automation & Agentic AI (sujet n°12).
 Réalisé par **MRABET Mohammed** et **BOUBECHRI Rida**.
 
@@ -47,6 +50,9 @@ make test                       # 66 tests
 make eval                       # rapport d'évaluation → eval/results/
 ```
 Sans clé, tout fonctionne en **mode hors ligne** (tri par règles, réponses à partir de modèles validés) : pratique pour les tests, la CI et les démonstrations. Avec Docker : `make docker`.
+
+## Déploiement continu
+La démo est hébergée sur **Render** (offre gratuite) à partir du [`Dockerfile`](Dockerfile) et du blueprint [`render.yaml`](render.yaml) : chaque push sur `main` la redéploie automatiquement, après le passage de la CI. Sans variable `GROQ_API_KEY`, elle tourne en mode hors ligne.
 
 ## Évaluation
 55 réclamations annotées (catégorie, action attendue, validation humaine attendue) : un jeu de **développement** (40) et un jeu de **test held-out** (15 reformulations jamais vues pendant la conception des règles).

@@ -25,5 +25,6 @@
 
 ## v0.4 — Intégration
 - [ ] Connecteurs : boîte e-mail (IMAP), WhatsApp Business, webhook CRM
-- [ ] Déploiement : Hugging Face Spaces (démo) et conteneur (API)
+- [ ] Démo en ligne : Render (Docker, déploiement automatique)
+- [ ] Déploiement de l'API (conteneur séparé)
 - [ ] Apprentissage à partir des corrections des superviseurs

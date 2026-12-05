@@ -126,6 +126,10 @@ def build_ui() -> gr.Blocks:
     with gr.Blocks(title="ReclamIA — Réclamations clients") as ui:
         gr.Markdown(f"# 🛎️ ReclamIA — Agent intelligent de gestion des réclamations et litiges clients\n"
                     f"Entreprise de démonstration **NovaMarket** (fictive) · {mode}")
+        if os.getenv("RECLAMIA_DEMO") == "1":
+            gr.Markdown("> 🧪 **Démo publique** — toutes les données sont fictives et la base est réinitialisée à chaque redémarrage. "
+                        "Les tickets saisis sont visibles par les autres visiteurs : **n'écrivez aucune donnée personnelle réelle.** "
+                        "Code source : [github.com/mohammed-mrabet/reclamia](https://github.com/mohammed-mrabet/reclamia)")
         with gr.Tab("📨 Traiter une réclamation"):
             with gr.Row():
                 with gr.Column(scale=3):

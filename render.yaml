@@ -1,0 +1,13 @@
+# Déploiement de la démo sur Render (offre gratuite) : New + → Blueprint → choisir ce dépôt.
+services:
+  - type: web
+    name: reclamia
+    runtime: docker
+    plan: free
+    autoDeploy: true            # redéploie à chaque push sur main
+    healthCheckPath: /
+    envVars:
+      - key: RECLAMIA_DEMO
+        value: "1"
+      - key: GROQ_API_KEY       # facultatif : saisie dans le tableau de bord Render, jamais dans le code
+        sync: false
